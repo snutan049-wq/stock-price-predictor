@@ -1,0 +1,12 @@
+import matplotlib.pyplot as plt
+
+brands = ["Nike", "Adidas", "Puma", "Reebok"]
+sales = [120, 100, 80, 60]
+
+plt.bar(brands, sales)
+
+plt.title("Brand Sales")
+plt.xlabel("Brands")
+plt.ylabel("Sales")
+
+plt.show()

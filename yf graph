@@ -1,0 +1,15 @@
+import yfinance as yf
+import matplotlib.pyplot as plt
+
+df = yf.download("tcs.ns", start="2025-04-02" , end="2025-09-04")
+plt.figure(figsize=(18,4))
+
+plt.plot(df["Close"] , color=("red"))
+
+plt.title("tcs.ns closing price")
+
+plt.xlabel("date")
+plt.ylabel("price")
+plt.grid(True)
+plt.show()
+

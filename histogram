@@ -1,0 +1,6 @@
+import matplotlib.pyplot as plt 
+
+marks = [40,50,20,30,60,70,20,80,10,]
+plt.hist(marks)
+plt.title("marks distribution")
+plt.show()

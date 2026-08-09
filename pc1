@@ -1,0 +1,40 @@
+import yfinance as yf 
+data = yf.download(
+  "MSFT",
+  start="2021-03-03",
+  end="2026-03-03"
+)
+print(data.head())
+
+print(data.info())
+print(data.describe())
+
+data["MA3"] = data["close"].rolling(window=3).mean()
+data["MA10"] = data["close"].rolling(window=10).mean()
+
+data["daily return"] = data["close"].pct_change()
+data["target"] = data["high"].shift(-1)
+X = data[[
+    "Open",
+    "High",
+    "Low",
+    "Volume",
+    "MA5",
+    "MA10",
+    "Daily Return"
+]]
+y = data[["target"]]
+data.to_csv("MSTV.CSV")
+import matplotlib.pyplot as plt
+
+plt.figure(figsize=(10,5))
+
+plt.hist(data["daily return"].dropna(), bins=50)
+
+plt.title("Distribution of Daily Returns")
+plt.xlabel("Daily Return")
+plt.ylabel("Frequency")
+
+plt.grid(True)
+
+plt.show()

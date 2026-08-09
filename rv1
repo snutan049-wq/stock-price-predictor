@@ -1,0 +1,492 @@
+import yfinance as yf 
+import pandas as pd 
+import numpy as np
+import matplotlib.pyplot as plt 
+#ye sab import libraries hai 
+
+#machine learning libraries 
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import RandomForestRegressor
+# model ki performnce chck krne k liy
+from sklearn.metrics import(
+    mean_absolute_error,
+    mean_squared_error,
+    r2_score
+
+)
+#similar scale p lne k liy 
+from sklearn.preprocessing import StandardScaler
+#data ko 0-1 m convert krne k liy 
+from sklearn.preprocessing import MinMaxScaler
+#rndm frst k best hypermtr autmtcly find k liy 
+from sklearn.model_selection import GridSearchCV
+
+#downld stck data 
+data = yf.download(
+    "AAPL",
+    start="2021-01-01",
+    end="2026-01-01"
+)
+#1st 5 row dekhne k liy 
+print(data.head())
+#last 5 row k liya 
+print(data.tail())
+#info k liy 
+print(data.info())
+#describe
+print(data.describe())
+#missing value k liy 
+print(data.isnull().sum())
+##close price visuals 
+#stck ki closing price ka trend dekhne ke liy chart
+plt.figure(figsize=(12,6))
+
+plt.plot(data["close"])
+
+plt.title("apple closing price")
+plt.xlabel("date")
+plt.ylabel("price")
+
+plt.grid(True)
+
+plt.show()
+
+#MA5 day moving avg
+data["MA5"] = data["close"].rolling(window=5).mean()
+
+#MA1O
+data["MA10"] = data["close"].rolling(window=10).mean()
+#daily return 
+data["daily return"] = data["close"].pct_change()
+
+#targett
+data["target"] = data["close"].shift(-1)
+#lag feature 
+data["lag1"] = data["close"].shift(1)
+data["lag2"] = data["close"].shift(2)
+data["lag3"] = data["close"].shift(3)
+
+#remove missing values 
+data.dropna(inplace=True)
+#moving average visualisation 
+plt.figure(figsize=(12,6))
+
+# Actual closing price
+plt.plot(data["Close"], label="Close Price")
+
+# 5-day moving average
+plt.plot(data["MA5"], label="MA5")
+
+# 10-day moving average
+plt.plot(data["MA10"], label="MA10")
+
+plt.title("Apple Price with Moving Averages")
+
+plt.xlabel("Date")
+plt.ylabel("Price")
+
+plt.legend()
+plt.grid(True)
+
+plt.show()
+
+#daily return visuals
+plt.figure(figsize=(12,5))
+plt.plot(data["daily return"])
+plt.title("daily return")
+plt.xlabel("date")
+plt.ylabel("daily return")
+
+plt.grid(True)
+plt.show()
+
+#histogram
+plt.figure(figsize=(12,7))
+
+plt.hist(
+    data["daily return"].dropn(),
+    bins=50
+)
+
+plt.title("nu's histo")
+
+plt.xlabel("daily return")
+plt.ylabel("frequency")
+
+plt.grid(True)
+plt.show()
+
+#ml feature x and y target
+x = data[[
+    "open"
+    "high"
+    "low"
+    "volume"
+    "MA5"
+    "MA10"
+    "daily return"
+]]
+
+y = data["target"]
+#chck x and y 
+print("features:")
+print(x.head())
+
+print("\ntarget:")
+print(y.head())
+
+print("\ntarget:")
+print(y.head())
+
+print("\nx sape:", x.shape)
+print("y shape:", y.shape)
+
+#train test split
+# 80% data = Training
+# 20% data = Testing
+#
+# Training data se model seekhega.
+# Testing data se hum model ko unseen data par check karenge.
+#
+# IMPORTANT:
+# Stock/time-series project me final implementation ke liye
+# time-based split prefer karna better hai.
+#
+# Abhi ML concepts samajhne ke liye ye split dikhaya gaya hai.
+X_train, X_test, y_train, y_test = train_test_split(
+x,
+y,
+test_size=0.2,
+random_state=42
+)
+
+#linear regression tools
+# Linear Regression ek basic ML algorithm hai.
+#
+# Ye features aur target ke beech linear relationship
+# learn karta hai.
+linear_model = LinearRegression()
+# fit() model ko training data se learn karwata hai.
+
+linear_model.fit(
+    X_train,
+    y_train
+)
+# 17. LINEAR REGRESSION PREDICTION
+# ============================================================
+#
+# Model X_test ko dekhkar predictions banayega.
+linear_predictions = linear_model.predict(X_test)
+#1st 10 predict k liy 
+print("\nlinear regression prediction:")
+print(linear_predictions[:10])
+# 18. LINEAR REGRESSION EVALUATION
+# ============================================================
+
+# MAE:
+# Average absolute error.
+# Lower MAE generally better.
+
+linear_mae = mean_absolute_error(
+    y_test,
+    linear_predictions
+)
+
+
+# MSE:
+# Error ko square karke average karta hai.
+# Large errors ko zyada punish karta hai.
+
+linear_mse = mean_squared_error(
+    y_test,
+    linear_predictions
+)
+
+# RMSE:
+# MSE ka square root.
+# Error original target unit ke around interpret karna easy hota hai.
+
+linear_rmse = np.sqrt(linear_mse)
+
+
+# R2:
+# Model kitna variance explain kar raha hai.
+# Generally higher is better.
+
+linear_r2 = r2_score(
+    y_test,
+    linear_predictions
+)
+print("\n-----linear regression reults -----")
+print("MAE:", linear_mae)
+print("MSE:", linear_mse)
+print("RMSE:", linear_rmse)
+print("R2:", linear_r2)
+# 19. DATA SCALING - STANDARD SCALER
+# ============================================================
+#
+# Features ke scales different ho sakte hain.
+#
+# Example:
+#
+# Price  = 200
+# Volume = 50,000,000
+#
+# StandardScaler features ko comparable scale par convert karta hai.
+#
+# IMPORTANT:
+# Scaling ko sirf training data par FIT karte hain.
+# Test data par sirf TRANSFORM karte hain.
+#
+# Isse data leakage avoid hoti hai.
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+print("\nscaled traning date:")
+print(X_train_scaled[:5])
+# 20. RANDOM FOREST REGRESSOR
+# ============================================================
+#
+# Random Forest multiple Decision Trees ka ensemble hai.
+#
+# Regression problem me multiple trees ki predictions
+# ko combine karke final prediction banata hai.
+rf_model = RandomForestRegressor(
+    n_estimators=100,
+    random_state=42
+)
+
+rf_model.fit(
+    X_train,
+    y_train
+)
+rf_prediction = rf_model.predict(
+    X_test
+)
+
+rf_mae = mean_absolute_error(
+    y_test,
+    rf_prediction
+)
+rf_mse = mean_squared_error(
+    y_test,
+    rf_prediction
+)
+rf_rmse = np.sqrr(rf_mse)
+rf_r2 = r2_score(
+    y_test,
+    rf_prediction
+)
+
+print("\n----- Random Forest Results -----")
+
+print("MAE :", rf_mae)
+
+print("MSE :", rf_mse)
+
+print("RMSE:", rf_rmse)
+
+print("R2  :", rf_r2)
+
+#data scaling 
+# Features ke scales different ho sakte hain.
+#
+# Example:
+#
+# Price  = 200
+# Volume = 50,000,000
+#
+# StandardScaler features ko comparable scale par convert karta hai.
+#
+# IMPORTANT:
+# Scaling ko sirf training data par FIT karte hain.
+# Test data par sirf TRANSFORM karte hain.
+#
+# Isse data leakage avoid hoti hai.
+scaler = StandardScaler()
+
+X_test_scaled = scaler.transform(X_test)
+print("\nscaled training data:")
+print(X_train_scaled[:5])
+
+# 20. RANDOM FOREST REGRESSOR
+# ============================================================
+#
+# Random Forest multiple Decision Trees ka ensemble hai.
+#
+# Regression problem me multiple trees ki predictions
+# ko combine karke final prediction banata hai.
+rf_model = RandomForestRegressor(
+    n_estimators=100,
+    random_state=42
+)
+#random forest prediction 
+rf_prediction = rf_model.predict(
+    X_test
+)
+#rndm forest evalution 
+rf_mae = mean_absolute_error(
+    y_test,
+    rf_prediction
+)
+
+rf_mse = mean_squared_error(
+    y_test,
+    rf_prediction
+)
+
+rf_rmse = np.sqrt(rf_mse)
+rf_rf2 = r2_score(
+    y_test,
+    rf_prediction
+)
+print("\n-----random forest result-----")
+print("MAE:", rf_mae)
+print("MSE:", rf_mse)
+print("RMSE:", rf_rmse)
+print("R2:", rf_r2)
+
+# 24. RANDOM FOREST FEATURE IMPORTANCE
+# ============================================================
+#
+# Random Forest bata sakta hai ki kaunsa feature
+# prediction me relatively zyada useful tha.
+
+importance = rf_model.feature_importances_
+
+
+print("\n----- Feature Importance -----")
+
+for feature, score in zip(
+    x.columns,
+    importance
+):
+    print(feature, ":", score)
+
+#feature imp graph 
+plt.figure(figsize=(10,5))
+
+plt.bar(
+    x.columns,
+    importance
+)
+plt.title(" random forest nu's feature imp "
+          )
+plt.xlabel("features")
+plt.ylabel("importance")
+plt.xticks(rotation=45)
+plt.grid(True)
+plt.show()
+
+# 26. HYPERPARAMETER TUNING - GRID SEARCH
+# ============================================================
+#
+# Hyperparameters wo settings hain jo hum model ko
+# training se pehle provide karte hain.
+#
+# GridSearchCV different combinations try karke
+# best combination find karne me help karta hai.
+
+param_grid = {
+
+    "n_estimators": [
+        50,
+        100,
+        200
+    ],
+
+    "max_depth": [
+        5,
+        10,
+        15
+    ],
+
+    "min_samples_split": [
+              2,
+        5
+    ]
+}
+
+# 27. CREATE GRID SEARCH
+# ============================================================
+#
+# cv=5 means 5-fold cross-validation.
+#
+# scoring="r2" means R2 score ko optimization ke liye use karna.
+
+grid = GridSearchCV(
+
+    estimator=RandomForestRegressor(
+        random_state=42
+    ),
+
+    param_grid=param_grid,
+
+    cv=5,
+
+    scoring="r2",
+
+    n_jobs=-1
+)
+      
+      # 28. TRAIN GRID SEARCH
+# ============================================================
+#
+# Ye given parameter combinations ko test karega.
+
+grid.fit(
+    X_train,
+    y_train
+)
+# 29. BEST PARAMETERS
+# ============================================================
+#
+# Best-performing hyperparameter combination.
+
+print("\nBest Parameters:")
+
+print(grid.best_params_)
+
+
+# Best cross-validation score.
+print("\nBest CV Score:")
+
+print(grid.best_score_)
+
+# 30. TIME-SERIES SPLIT
+# ============================================================
+#
+# Stock market data time-series data hai.
+#
+# Isliye final forecasting approach me
+# future data ko training me mix nahi karna chahiye.
+#
+# Past -> Train
+# Future -> Test
+
+time_split = int(
+    len(data) * 0.8
+)
+train_data = data.iloc[
+    :time_split
+]
+
+test_data = data.iloc[
+    time_split:
+]
+
+
+print("\nTraining rows:", len(train_data))
+
+print("Testing rows :", len(test_data))
+
+#save processed data
+
+data.to_csv(
+    "apple_stock_features.csv"
+
+)
+print("\nprocessed dataset saved sucessfully!")

@@ -1,0 +1,61 @@
+import yfinance as yf 
+import pandas as pd
+
+
+data = yf.download("aapl", start="2021-01-01",
+                   end="2026-01-01")
+
+print(data.head())
+
+print(data.inf0())
+
+print(data.describe())
+
+data["MA10"] = data["close"].rolling(window=10).mean()
+
+data["daily return"] = data["close"].pct_change()
+
+data["target"] = data["close"].shift(-1)
+
+data = data.dropna()
+
+x = data[[
+    "open",
+    "high",
+    "low",
+    "volume",
+    "MA10",
+    "daily return"
+]]
+
+y = data[["target"]]
+
+# for feature 
+print("\nfeatures (x):")
+print(x.head())
+
+#display target
+print("\ntarget (y):")
+print(y.head())
+
+#check shape
+print("\nshape of x:", x.shape)
+print("shape of y:", y.shape)
+
+#save clean dataset
+data.to_csv("apple_stock_feature.csv")
+
+print("\nfeature engineering completed successfuly")
+
+import matplotlib.pyplot as plt
+
+plt.figure(figsize=(12,6))
+
+plt.plot(data["Close"])
+
+plt.title("Apple Closing Price")
+plt.xlabel("Date")
+plt.ylabel("Price")
+plt.grid(True)
+
+plt.show()

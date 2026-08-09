@@ -1,0 +1,15 @@
+import matplotlib.pyplot as plt
+
+x=[1,2,3,4,5]
+
+price=[100,102,101,105,107]
+
+average=[100,101,102,103,104]
+
+plt.plot(x,price,label="Price")
+
+plt.plot(x,average,label="Average")
+
+plt.legend()
+
+plt.show()

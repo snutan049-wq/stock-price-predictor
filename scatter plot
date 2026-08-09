@@ -1,0 +1,10 @@
+import matplotlib.pyplot as plt
+
+hours = [1,2,3,4,5]
+marks = [40,50,60,70,10]
+
+plt.scatter(hours, marks)
+plt.title("test vs marks")
+plt.xlabel("study hours")
+plt.ylabel("marks")
+plt.show()

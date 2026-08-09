@@ -1,0 +1,22 @@
+import yfinance as yf 
+
+import matplotlib.pyplot as plt 
+
+# download stock data 
+data = yf.download("tcs.ns", start="2024-02-04", end="2024-08-04")
+#check missing values 
+print(data.isnull().sum())
+#create 20 moving average 
+data["MA20"] = data["close"].rolling(window=20).mean()
+# print first 25 rows 
+print(data[["close" , "MA20"]].head(25))
+#plot graph 
+plt.figure(figsize=(16,6))
+plt.plot(data["Close"], label="Close Price")
+plt.plot(data["MA20"], label="20-Day Moving Average")
+plt.title("TCS Stock Price with 20-Day Moving Average")
+plt.xlabel("Date")
+plt.ylabel("Price")
+plt.legend()
+plt.grid(True)
+plt.show()
